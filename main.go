@@ -2,6 +2,7 @@ package main
 
 import (
 	"architect-backend/config"
+	"architect-backend/middleware"
 	"architect-backend/routes"
 
 	"github.com/gin-gonic/gin"
@@ -10,6 +11,7 @@ import (
 func main() {
 
 	r := gin.Default()
+	r.Use(middleware.CORSMiddleware())
 
 	config.ConnectDB()
 
