@@ -5,4 +5,5 @@ type Experience struct {
 	Year        string `json:"year"`
 	Title       string `json:"title"`
 	Description string `json:"description"`
+	Icon        string `json:"icon"`
 }

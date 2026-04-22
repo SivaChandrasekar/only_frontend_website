@@ -12,4 +12,6 @@ type Location struct {
 	Zoom        int     `json:"zoom"`
 	MarkerTitle string  `json:"marker_title"`
 	MarkerColor string  `json:"marker_color"`
+	Phone       string  `json:"phone"`
+	Email       string  `json:"email"`
 }

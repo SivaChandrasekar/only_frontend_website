@@ -67,15 +67,14 @@ func GetHome(c *gin.Context) {
 	}
 	defer rows.Close()
 
-	var sections []models.HomeSection
+	// Initialize as an empty slice to ensure JSON returns [] instead of null
+	sections := []models.HomeSection{}
 
 	for rows.Next() {
 		var s models.HomeSection
 		var sectionType, title, desc, imgURL, company sql.NullString
 
 		if err := rows.Scan(&s.ID, &sectionType, &title, &desc, &imgURL, &company); err != nil {
-			// Instead of failing the entire request, just skip or let it be empty, 
-			// but at least print to log. We will return error to user so they know.
 			c.JSON(http.StatusInternalServerError, gin.H{"error": "Scan failed: " + err.Error()})
 			return
 		}

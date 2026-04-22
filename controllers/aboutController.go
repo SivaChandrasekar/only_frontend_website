@@ -105,8 +105,8 @@ func CreateExperience(c *gin.Context) {
 	}
 
 	_, err := config.DB.Exec(
-		"INSERT INTO experiences (year, title, description) VALUES (?, ?, ?)",
-		exp.Year, exp.Title, exp.Description,
+		"INSERT INTO experiences (year, title, description, icon) VALUES (?, ?, ?, ?)",
+		exp.Year, exp.Title, exp.Description, exp.Icon,
 	)
 
 	if err != nil {
@@ -119,7 +119,7 @@ func CreateExperience(c *gin.Context) {
 
 func GetExperiences(c *gin.Context) {
 
-	rows, err := config.DB.Query("SELECT * FROM experiences ORDER BY year DESC")
+	rows, err := config.DB.Query("SELECT id, year, title, description, icon FROM experiences ORDER BY year DESC")
 	if err != nil {
 		c.JSON(500, gin.H{"error": err.Error()})
 		return
@@ -130,7 +130,7 @@ func GetExperiences(c *gin.Context) {
 
 	for rows.Next() {
 		var exp models.Experience
-		rows.Scan(&exp.ID, &exp.Year, &exp.Title, &exp.Description)
+		rows.Scan(&exp.ID, &exp.Year, &exp.Title, &exp.Description, &exp.Icon)
 		list = append(list, exp)
 	}
 
@@ -145,8 +145,8 @@ func UpdateExperience(c *gin.Context) {
 	c.ShouldBindJSON(&exp)
 
 	_, err := config.DB.Exec(
-		"UPDATE experiences SET year=?, title=?, description=? WHERE id=?",
-		exp.Year, exp.Title, exp.Description, id,
+		"UPDATE experiences SET year=?, title=?, description=?, icon=? WHERE id=?",
+		exp.Year, exp.Title, exp.Description, exp.Icon, id,
 	)
 
 	if err != nil {
