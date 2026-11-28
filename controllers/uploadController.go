@@ -42,8 +42,9 @@ func UploadFile(c *gin.Context) {
 		return
 	}
 
-	// ✅ UNIQUE FILE NAME (IMPORTANT)
-	fileName := fmt.Sprintf("%d%s", time.Now().Unix(), ext)
+	// ✅ ULTRA-UNIQUE FILE NAME (Nano + Random to prevent batch collisions)
+	randNum := time.Now().UnixNano() % 10000
+	fileName := fmt.Sprintf("%d_%d%s", time.Now().UnixNano(), randNum, ext)
 	path := "uploads/" + fileName
 
 	fmt.Println("Saving file to:", path)
@@ -55,9 +56,9 @@ func UploadFile(c *gin.Context) {
 	}
 
 	// 2. OPTIMIZE IF IMAGE
-	if ext == ".jpg" || ext == ".jpeg" || ext == ".png" {
-		go optimizeImage(path, ext) // run in background for faster response
-	}
+	// if ext == ".jpg" || ext == ".jpeg" || ext == ".png" {
+	// 	go optimizeImage(path, ext) // run in background for faster response
+	// }
 
 	c.JSON(http.StatusOK, gin.H{
 		"message": "File uploaded",

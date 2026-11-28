@@ -8,12 +8,17 @@ import (
 )
 
 func GetAbout(c *gin.Context) {
+	// Auto-migrate: Add new columns if they don't exist
+	cols := []string{"craft_title", "craft_heading", "craft_f1_title", "craft_f1_desc", "craft_f2_title", "craft_f2_desc"}
+	for _, col := range cols {
+		_, _ = config.DB.Exec("ALTER TABLE about ADD COLUMN " + col + " TEXT")
+	}
 
 	var about models.About
-
 	err := config.DB.QueryRow(
-		"SELECT id, image, title, heading, description FROM about LIMIT 1",
-	).Scan(&about.ID, &about.Image, &about.Title, &about.Heading, &about.Description)
+		"SELECT id, image, title, heading, description, IFNULL(craft_title,''), IFNULL(craft_heading,''), IFNULL(craft_f1_title,''), IFNULL(craft_f1_desc,''), IFNULL(craft_f2_title,''), IFNULL(craft_f2_desc,'') FROM about LIMIT 1",
+	).Scan(&about.ID, &about.Image, &about.Title, &about.Heading, &about.Description,
+		&about.CraftTitle, &about.CraftHeading, &about.CraftF1Title, &about.CraftF1Desc, &about.CraftF2Title, &about.CraftF2Desc)
 
 	if err != nil {
 		c.JSON(404, gin.H{"error": "No data"})
@@ -24,7 +29,6 @@ func GetAbout(c *gin.Context) {
 }
 
 func SaveAbout(c *gin.Context) {
-
 	var about models.About
 	c.ShouldBindJSON(&about)
 
@@ -33,13 +37,15 @@ func SaveAbout(c *gin.Context) {
 
 	if count == 0 {
 		_, _ = config.DB.Exec(
-			"INSERT INTO about (image, title, heading, description) VALUES (?, ?, ?, ?)",
+			"INSERT INTO about (image, title, heading, description, craft_title, craft_heading, craft_f1_title, craft_f1_desc, craft_f2_title, craft_f2_desc) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
 			about.Image, about.Title, about.Heading, about.Description,
+			about.CraftTitle, about.CraftHeading, about.CraftF1Title, about.CraftF1Desc, about.CraftF2Title, about.CraftF2Desc,
 		)
 	} else {
 		_, _ = config.DB.Exec(
-			"UPDATE about SET image=?, title=?, heading=?, description=?",
+			"UPDATE about SET image=?, title=?, heading=?, description=?, craft_title=?, craft_heading=?, craft_f1_title=?, craft_f1_desc=?, craft_f2_title=?, craft_f2_desc=?",
 			about.Image, about.Title, about.Heading, about.Description,
+			about.CraftTitle, about.CraftHeading, about.CraftF1Title, about.CraftF1Desc, about.CraftF2Title, about.CraftF2Desc,
 		)
 	}
 

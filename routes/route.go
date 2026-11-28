@@ -19,6 +19,7 @@ func SetupRoutes(r *gin.Engine) {
 	r.GET("/home", controllers.GetHome)
 	r.GET("/projects", controllers.GetProjects)
 	r.GET("/videos", controllers.GetVideos)
+	r.GET("/company-register", controllers.GetCompanyRegister)
 
 	// 🔓 Public POST
 	r.POST("/login", controllers.Login)
@@ -61,4 +62,6 @@ func SetupRoutes(r *gin.Engine) {
 	admin.POST("/experience", controllers.CreateExperience)
 	admin.PUT("/experience/:id", controllers.UpdateExperience)
 	admin.DELETE("/experience/:id", controllers.DeleteExperience)
+
+	admin.POST("/company-register", controllers.SaveCompanyRegister)
 }
